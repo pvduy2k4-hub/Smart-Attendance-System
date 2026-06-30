@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <style>
+        body { margin:0; font-family: Arial; display:flex; }
+
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: #2f3640;
+            color: white;
+            position: fixed;
+        }
+
+        .sidebar a {
+            display:block;
+            padding:15px;
+            color:white;
+            text-decoration:none;
+        }
+
+        .sidebar a:hover {
+            background:#353b48;
+        }
+
+        .main {
+            margin-left:220px;
+            padding:20px;
+            width:100%;
+            background:#f5f6fa;
+        }
+
+        .card {
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            margin-bottom:20px;
+        }
+
+        img {
+            width:100%;
+            max-width:700px;
+            border-radius:10px;
+        }
+
+        .stats {
+            display:flex;
+            gap:20px;
+        }
+
+        .box {
+            flex:1;
+            background:#00a8ff;
+            color:white;
+            padding:20px;
+            border-radius:10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2 style="text-align:center;">AI System</h2>
+    <a href="/">Dashboard</a>
+    <a href="/attendance_page">Attendance</a>
+</div>
+
+<div class="main">
+
+    <h1>Dashboard</h1>
+
+    <div class="stats">
+        <div class="box">
+            <h3>Total Students</h3>
+            <p id="total">0</p>
+        </div>
+        <div class="box" style="background:#44bd32;">
+            <h3>Present</h3>
+            <p id="present">0</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Live Camera</h3>
+        <img src="/video_feed">
+    </div>
+
+    <div class="card">
+        <button onclick="reset()">Reset Attendance</button>
+    </div>
+
+</div>
+
+<script>
+function reset() {
+    fetch('/reset')
+}
+
+setInterval(() => {
+    fetch('/stats')
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("total").innerText = data.total_students;
+        document.getElementById("present").innerText = data.present;
+    });
+}, 2000);
+</script>
+
+</body>
+</html>

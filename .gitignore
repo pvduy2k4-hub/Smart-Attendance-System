@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual Environment
+venv/
+venv-gpu/
+env/
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Logs
+logs/
+
+# Dataset
+dataset/
+datasets/
+
+# Face Database
+database/face_db.npy
+
+# Model Weights
+*.pth
+*.pt
+*.onnx
+*.ckpt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment Variables
+.env

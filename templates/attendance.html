@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: #2f3640;
+            color: white;
+            position: fixed;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 15px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            background: #353b48;
+        }
+
+        /* Main */
+        .main {
+            margin-left: 220px;
+            padding: 20px;
+            width: 100%;
+            background: #f5f6fa;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            flex: 1;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .present {
+            background: #44bd32;
+        }
+
+        .absent {
+            background: #e84118;
+        }
+
+        .stat-box p {
+            font-size: 28px;
+            margin: 10px 0 0;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #273c75;
+            color: white;
+        }
+
+        td, th {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        tr:hover {
+            background: #f1f2f6;
+        }
+
+        /* List */
+        ul {
+            padding: 0;
+            list-style: none;
+        }
+
+        ul li {
+            padding: 8px;
+            background: #f1f2f6;
+            margin-bottom: 5px;
+            border-radius: 5px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>AI System</h2>
+    <a href="/">Dashboard</a>
+    <a href="/attendance_page">Attendance</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+    <h1>Attendance Dashboard</h1>
+
+    <!-- 🔥 Statistics -->
+    <div class="stats">
+        <div class="stat-box present">
+            <h3>Present</h3>
+            <p id="present_count">0</p>
+        </div>
+
+        <div class="stat-box absent">
+            <h3>Absent</h3>
+            <p id="absent_count">0</p>
+        </div>
+    </div>
+
+    <!-- 🔥 Attendance Table -->
+    <div class="card">
+        <h3>Attendance Log</h3>
+
+        <table id="table">
+            <tr>
+                <th>Name</th>
+                <th>Time</th>
+            </tr>
+        </table>
+    </div>
+
+    <!-- 🔥 Absent Students -->
+    <div class="card">
+        <h3>Absent Students</h3>
+        <ul id="absent_list"></ul>
+    </div>
+
+    <!-- 🔥 Session History -->
+    <div class="card">
+        <h3>Session History</h3>
+        <ul id="sessions"></ul>
+    </div>
+
+</div>
+
+<script>
+setInterval(() => {
+
+    // ================= Attendance Data =================
+    fetch('/attendance_full')
+    .then(res => res.json())
+    .then(data => {
+
+        // Stats
+        document.getElementById("present_count").innerText = data.present.length;
+        document.getElementById("absent_count").innerText = data.absent.length;
+
+        // Absent list
+        let absentHTML = "";
+        data.absent.forEach(name => {
+            absentHTML += `<li>${name}</li>`;
+        });
+        document.getElementById("absent_list").innerHTML = absentHTML;
+
+        // Table
+        let table = document.getElementById('table');
+        table.innerHTML = "<tr><th>Name</th><th>Time</th></tr>";
+
+        data.log.slice().reverse().forEach(item => {
+            let row = `<tr>
+                <td>${item.name}</td>
+                <td>${item.time}</td>
+            </tr>`;
+            table.innerHTML += row;
+        });
+    });
+
+    // ================= Session History =================
+    fetch('/sessions')
+    .then(res => res.json())
+    .then(data => {
+        let html = "";
+
+        data.slice().reverse().forEach(session => {
+            html += `<li>${session.time} - ${session.present.length} students</li>`;
+        });
+
+        document.getElementById("sessions").innerHTML = html;
+    });
+
+}, 2000);
+</script>
+
+</body>
+</html>
